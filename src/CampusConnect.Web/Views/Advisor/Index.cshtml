@@ -1,0 +1,85 @@
+@using CampusConnect.Web.Infrastructure
+@{
+    ViewData["Title"] = "Academic Advisor";
+    var defaultRoll = UserSessionHelper.GetCurrentStudentRoll(Context) ?? "CS2024002";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="cc-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="bi bi-robot text-primary me-2"></i>CampusConnect Academic Advisor</h5>
+                    <small class="text-muted">Answers attendance, exam eligibility, and policy questions from the Student Handbook</small>
+                </div>
+            </div>
+
+            <div id="advisorChatBox" class="cc-chat-box mb-3">
+                <div class="cc-msg cc-msg-bot">
+                    Hello! Ask me about attendance rules, exam eligibility, or GPA calculation.
+                    Try: <strong>"What is my attendance and am I eligible for exams?"</strong> with Roll Number <code>CS2024001</code> or <code>CS2024002</code>.
+                </div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <input id="advisorRollInput" type="text" class="form-control" value="@defaultRoll" placeholder="Roll No (e.g. CS2024001)" />
+                </div>
+                <div class="col-md-7">
+                    <input id="advisorQuestionInput" type="text" class="form-control" value="What is my attendance and am I eligible for exams?" />
+                </div>
+                <div class="col-md-2">
+                    <button id="advisorSendBtn" type="button" class="btn btn-primary w-100">Ask</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="cc-card p-4 mb-3">
+            <h6 class="fw-bold mb-2"><i class="bi bi-shield-check text-success me-2"></i>Data &amp; Privacy Notice</h6>
+            <ul class="small text-muted ps-3 mb-0">
+                <li><strong>Read-only access:</strong> Only views attendance percentages, GPA summary, fee clearance, and handbook policies.</li>
+                <li><strong>User confirmation:</strong> Condonation applications, fee payments, and grade changes always require explicit confirmation.</li>
+                <li><strong>Policy sources:</strong> Guidance references the official Student Handbook and Exam Policy.</li>
+            </ul>
+        </div>
+        <div class="cc-card p-4">
+            <h6 class="fw-bold mb-2">Sample Roll Numbers</h6>
+            <ul class="small mb-0 ps-3">
+                <li><code>CS2024001</code> (Aarav) — Eligible (80–90% attendance)</li>
+                <li><code>CS2024002</code> (Priya) — Shortage in CS301 (60%)</li>
+                <li><code>EC2024001</code> (Rohan) — 70% Condonation + Fee Due</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById("advisorSendBtn").addEventListener("click", async () => {
+        const q = document.getElementById("advisorQuestionInput").value.trim();
+        const roll = document.getElementById("advisorRollInput").value.trim();
+        const box = document.getElementById("advisorChatBox");
+        if (!q) return;
+
+        const u = document.createElement("div");
+        u.className = "cc-msg cc-msg-user";
+        u.textContent = (roll ? `[${roll}] ` : "") + q;
+        box.appendChild(u);
+
+        const res = await fetch("/Advisor/Ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q, rollNumber: roll })
+        });
+        const data = await res.json();
+
+        const b = document.createElement("div");
+        b.className = "cc-msg cc-msg-bot";
+        b.textContent = data.answer || data.error || "No response.";
+        box.appendChild(b);
+        box.scrollTop = box.scrollHeight;
+    });
+</script>
+}

@@ -1,0 +1,98 @@
+@model AdmissionFormViewModel
+@{
+    ViewData["Title"] = "Student Admission Form";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="cc-card p-4">
+            <h5 class="fw-bold mb-1">New Student Admission</h5>
+            <p class="text-muted small mb-4">Complete the applicant details below. Merit scholarships require an entrance exam score of at least 75%.</p>
+
+            <form asp-action="Apply" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RollNumber" class="form-label fw-medium"></label>
+                        <input asp-for="RollNumber" class="form-control" placeholder="e.g. CS2026001" />
+                        <span asp-validation-for="RollNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label fw-medium"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Full legal name" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-medium"></label>
+                        <input asp-for="Email" class="form-control" placeholder="student@campusconnect.edu" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label fw-medium"></label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="9876543210" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DateOfBirth" class="form-label fw-medium"></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="AdmissionDate" class="form-label fw-medium"></label>
+                        <input asp-for="AdmissionDate" type="date" class="form-control" />
+                        <span asp-validation-for="AdmissionDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DepartmentId" class="form-label fw-medium"></label>
+                        <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select"></select>
+                        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CurrentSemester" class="form-label fw-medium"></label>
+                        <input asp-for="CurrentSemester" class="form-control" />
+                        <span asp-validation-for="CurrentSemester" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="EntranceScore" class="form-label fw-medium"></label>
+                        <input asp-for="EntranceScore" class="form-control" />
+                        <span asp-validation-for="EntranceScore" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ScholarshipPercentage" class="form-label fw-medium"></label>
+                        <input asp-for="ScholarshipPercentage" class="form-control" />
+                        <span asp-validation-for="ScholarshipPercentage" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Submit Admission
+                    </button>
+                    <a asp-controller="Students" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="cc-card p-4">
+            <h6 class="fw-bold mb-2"><i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i>Bulk Import via CSV</h6>
+            <p class="text-muted small">Upload CSV with columns: <code>RollNumber,FullName,Email,Phone,DOB,Semester,Score</code></p>
+            <form asp-action="ImportCsv" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label small fw-medium">Default Department</label>
+                    <select name="defaultDepartmentId" asp-items="Model.Departments" class="form-select form-select-sm"></select>
+                </div>
+                <div class="mb-3">
+                    <input type="file" name="csvFile" accept=".csv" class="form-control form-control-sm" required />
+                </div>
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100">Import CSV Admissions</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

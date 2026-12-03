@@ -1,0 +1,10 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+.nuget_appdata/
+.nuget_localappdata/
+__pycache__/
+*.pyc
+.env

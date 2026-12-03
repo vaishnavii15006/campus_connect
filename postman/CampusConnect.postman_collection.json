@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "CampusConnect Microservices API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "M2 Postman Collection covering JWT Auth (Admin/Faculty/Student), Ocelot API Gateway, StudentService, CourseService (Redis Timetables), and ExamService (ResultPublished)."
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:5000" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Issue Admin JWT Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('jwtToken', json.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gatewayUrl}}/api/auth/token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin.registrar\",\n  \"role\": \"Admin\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Issue Student JWT Token",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gatewayUrl}}/api/auth/token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"aarav.sharma\",\n  \"role\": \"Student\",\n  \"rollNumber\": \"CS2024001\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Students - List All (via Ocelot Gateway)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Students - Attendance Summary & Eligibility",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/students/CS2024002/attendance-summary"
+      }
+    },
+    {
+      "name": "Courses - List All Courses",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/courses"
+      }
+    },
+    {
+      "name": "Courses - Get Timetables (Redis Cached)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/timetables?departmentCode=CS"
+      }
+    },
+    {
+      "name": "Exams - Get Student Results",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/results/student/CS2024001"
+      }
+    },
+    {
+      "name": "Exams - Publish Marks (Triggers ResultPublishedEvent)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{gatewayUrl}}/api/exams/1/publish",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"marks\": [\n    { \"rollNumber\": \"CS2024001\", \"studentName\": \"Aarav Sharma\", \"marksObtained\": 94 },\n    { \"rollNumber\": \"CS2024002\", \"studentName\": \"Priya Patel\", \"marksObtained\": 76 }\n  ]\n}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+azure-ai-projects>=1.0.0b5
+azure-identity>=1.19.0
+mcp>=1.2.0
+requests>=2.32.0

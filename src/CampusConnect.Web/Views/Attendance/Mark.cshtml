@@ -1,0 +1,56 @@
+@model AttendanceMarkViewModel
+@{
+    ViewData["Title"] = "Daily Attendance Sheet";
+}
+
+<div class="cc-card p-3 mb-4">
+    <form method="get" asp-action="Mark" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-medium">Course</label>
+            <select name="courseId" asp-items="Model.Courses" class="form-select"></select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-medium">Date</label>
+            <input type="date" name="date" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-outline-primary w-100">Load Roster</button>
+        </div>
+    </form>
+</div>
+
+<div class="cc-card p-4">
+    <h6 class="fw-bold mb-3">@Model.CourseTitle · @Model.AttendanceDate.ToString("dd MMM yyyy")</h6>
+    <form asp-action="Mark" method="post">
+        <input type="hidden" asp-for="CourseId" />
+        <input type="hidden" asp-for="AttendanceDate" />
+
+        <table class="table align-middle">
+            <thead><tr><th>Roll No</th><th>Student Name</th><th>Present</th><th>Remarks</th></tr></thead>
+            <tbody>
+            @for (int i = 0; i < Model.Students.Count; i++)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        @Model.Students[i].RollNumber
+                        <input type="hidden" asp-for="Students[i].StudentId" />
+                        <input type="hidden" asp-for="Students[i].RollNumber" />
+                        <input type="hidden" asp-for="Students[i].FullName" />
+                    </td>
+                    <td>@Model.Students[i].FullName</td>
+                    <td>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="Students[i].IsPresent" />
+                        </div>
+                    </td>
+                    <td><input asp-for="Students[i].Remarks" class="form-control form-control-sm" placeholder="Optional note" /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary mt-2">
+            <i class="bi bi-save me-1"></i>Save Daily Attendance
+        </button>
+    </form>
+</div>

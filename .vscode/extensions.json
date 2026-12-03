@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-mssql.mssql",
+    "ms-python.python",
+    "ms-azuretools.vscode-docker",
+    "github.copilot"
+  ]
+}

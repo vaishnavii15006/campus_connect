@@ -1,0 +1,50 @@
+@model IReadOnlyList<Exam>
+@{
+    ViewData["Title"] = "Examinations & Results";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Schedule course examinations, enter student marks, and publish results.</p>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Schedule Exam</a>
+</div>
+
+<div class="cc-card p-3">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+        <tr>
+            <th>Course</th>
+            <th>Exam Title</th>
+            <th>Date</th>
+            <th>Max Marks</th>
+            <th>Status</th>
+            <th>Graded</th>
+            <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td class="fw-bold">@e.Course?.CourseCode · @e.Course?.Title</td>
+                <td>@e.Title</td>
+                <td>@e.ExamDate.ToString("dd MMM yyyy")</td>
+                <td>@e.MaxMarks</td>
+                <td>
+                    @if (e.IsPublished)
+                    {
+                        <span class="badge bg-success-subtle text-success">Published</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                    }
+                </td>
+                <td>@e.Results.Count records</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="EnterMarks" asp-route-id="@e.Id">Enter / Publish Marks</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

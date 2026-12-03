@@ -1,0 +1,71 @@
+{
+  "Routes": [
+    {
+      "DownstreamPathTemplate": "/api/students/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "student-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/students/{everything}",
+      "UpstreamHttpMethod": ["GET", "POST", "PUT", "DELETE"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/students",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "student-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/students",
+      "UpstreamHttpMethod": ["GET", "POST"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/courses",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "course-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/courses",
+      "UpstreamHttpMethod": ["GET", "POST"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/enrolments",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "course-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/enrolments",
+      "UpstreamHttpMethod": ["POST"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/timetables",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "course-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/timetables",
+      "UpstreamHttpMethod": ["GET", "POST"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/exams/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "exam-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/exams/{everything}",
+      "UpstreamHttpMethod": ["GET", "POST"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/exams",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "exam-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/exams",
+      "UpstreamHttpMethod": ["GET", "POST"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    },
+    {
+      "DownstreamPathTemplate": "/api/results/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "exam-service", "Port": 8080 }],
+      "UpstreamPathTemplate": "/api/results/{everything}",
+      "UpstreamHttpMethod": ["GET"],
+      "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://api-gateway:8080"
+  }
+}

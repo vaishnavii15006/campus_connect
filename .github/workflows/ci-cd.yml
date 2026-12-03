@@ -1,0 +1,94 @@
+name: CampusConnect CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  ACR_NAME: ${{ secrets.AZURE_ACR_NAME }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore & Build Solution
+        run: |
+          dotnet restore CampusConnect.sln
+          dotnet build CampusConnect.sln --configuration Release --no-restore
+
+      - name: Run xUnit Service Layer Tests
+        run: dotnet test tests/CampusConnect.Tests/CampusConnect.Tests.csproj --configuration Release --no-build --verbosity normal
+
+      - name: Setup Python & Run M4 Agentic AI Tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s src/M4.AgenticAI -p "test_*.py" -v
+
+  docker-build-and-push:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && vars.AZURE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC / Managed Identity)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build & Push Images to ACR
+        run: |
+          az acr login --name $ACR_NAME
+          for svc in web:src/CampusConnect.Web/Dockerfile \
+                     gateway:src/CampusConnect.ApiGateway/Dockerfile \
+                     studentservice:src/Services/CampusConnect.StudentService/Dockerfile \
+                     courseservice:src/Services/CampusConnect.CourseService/Dockerfile \
+                     examservice:src/Services/CampusConnect.ExamService/Dockerfile \
+                     functions:src/CampusConnect.Functions/Dockerfile; do
+            name="${svc%%:*}"
+            file="${svc#*:}"
+            docker build -f "$file" -t "$ACR_NAME.azurecr.io/campusconnect-$name:$IMAGE_TAG" .
+            docker push "$ACR_NAME.azurecr.io/campusconnect-$name:$IMAGE_TAG"
+          done
+
+  deploy-dev:
+    needs: docker-build-and-push
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Deploy Containers to Dev & Sync KeyVault/AppConfig
+        run: |
+          echo "Deploying CampusConnect images ($IMAGE_TAG) to Dev Environment with Managed Identity KeyVault & OnlineFeePayment App Config..."
+          az webapp config container set --name app-campusconnect-web-dev --resource-group rg-campusconnect-dev --docker-custom-image-name "$ACR_NAME.azurecr.io/campusconnect-web:$IMAGE_TAG"
+
+  deploy-prod:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      # Protected by GitHub Environment Required Reviewers (Manual Approval Gate)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Deploy Approved Release to Production
+        run: |
+          echo "Deploying approved CampusConnect release ($IMAGE_TAG) to Production..."
+          az webapp config container set --name app-campusconnect-web-prod --resource-group rg-campusconnect-prod --docker-custom-image-name "$ACR_NAME.azurecr.io/campusconnect-web:$IMAGE_TAG"

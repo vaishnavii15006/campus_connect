@@ -1,0 +1,42 @@
+@model IReadOnlyList<AttendanceShortageItemViewModel>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+        <tr>
+            <th>Roll No</th>
+            <th>Student</th>
+            <th>Dept</th>
+            <th>Course</th>
+            <th>Attended / Total</th>
+            <th>Attendance</th>
+            <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">No students below the selected attendance threshold.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var r in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        <a asp-controller="Students" asp-action="ByRoll" asp-route-rollNumber="@r.RollNumber">@r.RollNumber</a>
+                    </td>
+                    <td>@r.StudentName</td>
+                    <td><span class="badge bg-light text-dark border">@r.DepartmentCode</span></td>
+                    <td><span class="fw-medium">@r.CourseCode</span> · @r.CourseTitle</td>
+                    <td>@r.AttendedClasses / @r.TotalClasses</td>
+                    <td><attendance-badge percentage="@r.Percentage" /></td>
+                    <td class="small text-muted">@r.StatusLabel</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

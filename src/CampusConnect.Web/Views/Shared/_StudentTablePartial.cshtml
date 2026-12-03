@@ -1,0 +1,59 @@
+@model IReadOnlyList<StudentListItemViewModel>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+        <tr>
+            <th>Roll Number</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Semester</th>
+            <th>GPA</th>
+            <th>Fees</th>
+            <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">No students matched your search criteria.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var s in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Students" asp-action="ByRoll" asp-route-rollNumber="@s.RollNumber" class="fw-semibold text-decoration-none">
+                            @s.RollNumber
+                        </a>
+                    </td>
+                    <td>@s.FullName</td>
+                    <td class="text-muted small">@s.Email</td>
+                    <td><span class="badge bg-light text-dark border">@s.DepartmentCode</span></td>
+                    <td>Sem @s.Semester</td>
+                    <td><gpa-badge value="@s.Gpa" /></td>
+                    <td>
+                        @if (s.FeeCleared)
+                        {
+                            <span class="badge bg-success-subtle text-success">Cleared</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Students" asp-action="Details" asp-route-id="@s.Id">
+                            Transcript
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

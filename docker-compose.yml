@@ -1,0 +1,93 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "CampusConnect@2026!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "(/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P CampusConnect@2026! -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P CampusConnect@2026! -Q 'SELECT 1') || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  student-service:
+    build:
+      context: .
+      dockerfile: src/Services/CampusConnect.StudentService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__StudentDb: "Server=sqlserver,1433;Database=CampusConnect_StudentDb;User Id=sa;Password=CampusConnect@2026!;TrustServerCertificate=True"
+    ports:
+      - "5101:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  course-service:
+    build:
+      context: .
+      dockerfile: src/Services/CampusConnect.CourseService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__CourseDb: "Server=sqlserver,1433;Database=CampusConnect_CourseDb;User Id=sa;Password=CampusConnect@2026!;TrustServerCertificate=True"
+      ConnectionStrings__Redis: "redis:6379"
+    ports:
+      - "5102:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  exam-service:
+    build:
+      context: .
+      dockerfile: src/Services/CampusConnect.ExamService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__ExamDb: "Server=sqlserver,1433;Database=CampusConnect_ExamDb;User Id=sa;Password=CampusConnect@2026!;TrustServerCertificate=True"
+    ports:
+      - "5103:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/CampusConnect.ApiGateway/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+      ASPNETCORE_URLS: "http://+:8080"
+    ports:
+      - "5000:8080"
+    depends_on:
+      - student-service
+      - course-service
+      - exam-service
+
+  web:
+    build:
+      context: .
+      dockerfile: src/CampusConnect.Web/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CampusConnectDb;User Id=sa;Password=CampusConnect@2026!;TrustServerCertificate=True;MultipleActiveResultSets=true"
+    ports:
+      - "5200:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+volumes:
+  sqlserver_data:

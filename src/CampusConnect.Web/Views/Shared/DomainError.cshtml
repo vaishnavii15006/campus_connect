@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = ViewData["ErrorTitle"] ?? "Error";
+}
+<div class="cc-card p-4 border-danger">
+    <h4 class="text-danger mb-2"><i class="bi bi-exclamation-octagon me-2"></i>@ViewData["Title"]</h4>
+    <p class="mb-3">@ViewData["ErrorMessage"]</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Return to Dashboard</a>
+</div>

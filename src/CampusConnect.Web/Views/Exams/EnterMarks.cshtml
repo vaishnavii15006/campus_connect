@@ -1,0 +1,50 @@
+@model MarksEntryViewModel
+@{
+    ViewData["Title"] = $"Marks Entry · {Model.CourseCode}";
+}
+
+<div class="cc-card p-4">
+    <div class="mb-3">
+        <h5 class="fw-bold mb-1">@Model.CourseCode · @Model.CourseTitle (@Model.ExamTitle)</h5>
+        <p class="text-muted small mb-0">Maximum Marks: <strong>@Model.MaxMarks</strong>. Publishing updates student GPAs and sends result notifications.</p>
+    </div>
+
+    <form asp-action="EnterMarks" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="ExamId" />
+        <input type="hidden" asp-for="ExamTitle" />
+        <input type="hidden" asp-for="CourseCode" />
+        <input type="hidden" asp-for="CourseTitle" />
+        <input type="hidden" asp-for="MaxMarks" />
+
+        <table class="table align-middle">
+            <thead><tr><th>Roll Number</th><th>Student Name</th><th style="width:200px">Marks Obtained</th></tr></thead>
+            <tbody>
+            @for (int i = 0; i < Model.Rows.Count; i++)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        @Model.Rows[i].RollNumber
+                        <input type="hidden" asp-for="Rows[i].StudentId" />
+                        <input type="hidden" asp-for="Rows[i].RollNumber" />
+                        <input type="hidden" asp-for="Rows[i].FullName" />
+                    </td>
+                    <td>@Model.Rows[i].FullName</td>
+                    <td>
+                        <input asp-for="Rows[i].MarksObtained" class="form-control" min="0" max="@Model.MaxMarks" step="0.5" />
+                        <span asp-validation-for="Rows[i].MarksObtained" class="text-danger small"></span>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+
+        <div class="form-check mb-3">
+            <input asp-for="PublishImmediately" class="form-check-input" />
+            <label asp-for="PublishImmediately" class="form-check-label fw-medium">Publish immediately &amp; notify students</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save &amp; Publish Marks</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </form>
+</div>

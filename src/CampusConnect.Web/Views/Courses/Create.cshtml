@@ -1,0 +1,52 @@
+@model Course
+@{
+    ViewData["Title"] = "Create Course";
+}
+
+<div class="col-md-7">
+    <div class="cc-card p-4">
+        <form asp-action="Create" method="post">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="CourseCode" class="form-label fw-medium"></label>
+                    <input asp-for="CourseCode" class="form-control" placeholder="CS401" />
+                    <span asp-validation-for="CourseCode" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <input asp-for="Title" class="form-control" placeholder="Distributed Cloud Systems" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DepartmentId" class="form-label fw-medium">Department</label>
+                    <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Credits" class="form-label fw-medium"></label>
+                    <input asp-for="Credits" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Semester" class="form-label fw-medium"></label>
+                    <input asp-for="Semester" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FacultyName" class="form-label fw-medium"></label>
+                    <input asp-for="FacultyName" class="form-control" />
+                    <span asp-validation-for="FacultyName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ScheduleSlot" class="form-label fw-medium"></label>
+                    <input asp-for="ScheduleSlot" class="form-control" />
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Create Course</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

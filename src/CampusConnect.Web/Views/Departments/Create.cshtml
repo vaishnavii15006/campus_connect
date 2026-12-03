@@ -1,0 +1,32 @@
+@model Department
+@{
+    ViewData["Title"] = "Create Department";
+}
+
+<div class="col-md-6">
+    <div class="cc-card p-4">
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label fw-medium"></label>
+                <input asp-for="Code" class="form-control" placeholder="e.g. AI" />
+                <span asp-validation-for="Code" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-medium"></label>
+                <input asp-for="Name" class="form-control" placeholder="Artificial Intelligence & Data Science" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HeadOfDepartment" class="form-label fw-medium"></label>
+                <input asp-for="HeadOfDepartment" class="form-control" placeholder="Dr. Priya Narayanan" />
+                <span asp-validation-for="HeadOfDepartment" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Department</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

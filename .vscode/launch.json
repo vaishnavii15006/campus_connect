@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CampusConnect.Web (MVC)",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/CampusConnect.Web/CampusConnect.Web.csproj",
+      "launchBrowser": {
+        "enabled": true
+      }
+    },
+    {
+      "name": "CampusConnect.ApiGateway (Ocelot)",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/CampusConnect.ApiGateway/CampusConnect.ApiGateway.csproj"
+    },
+    {
+      "name": "M4 Foundry Agent (Python)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/M4.AgenticAI/foundry_agent.py",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "M2 Microservices + Ocelot Gateway",
+      "configurations": [
+        "CampusConnect.Web (MVC)",
+        "CampusConnect.ApiGateway (Ocelot)"
+      ]
+    }
+  ]
+}

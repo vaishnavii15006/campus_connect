@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Solution",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/CampusConnect.sln"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run xUnit Tests (M1)",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["test", "${workspaceFolder}/tests/CampusConnect.Tests/CampusConnect.Tests.csproj", "--verbosity", "normal"],
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "Run M4 Agentic AI Tests (Python)",
+      "command": "python",
+      "type": "process",
+      "args": ["-m", "unittest", "discover", "-s", "${workspaceFolder}/src/M4.AgenticAI", "-p", "test_*.py", "-v"]
+    },
+    {
+      "label": "Start Full Stack (Docker Compose)",
+      "command": "docker",
+      "type": "shell",
+      "args": ["compose", "up", "--build"]
+    }
+  ]
+}

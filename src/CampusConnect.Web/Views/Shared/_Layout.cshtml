@@ -1,0 +1,145 @@
+@using CampusConnect.Web.Infrastructure
+@inject Microsoft.FeatureManagement.IFeatureManager FeatureManager
+@{
+    var currentRole = UserSessionHelper.GetCurrentRole(Context);
+    var currentUser = UserSessionHelper.GetCurrentUserName(Context);
+    var currentRoll = UserSessionHelper.GetCurrentStudentRoll(Context);
+    var feeEnabled = await FeatureManager.IsEnabledAsync(CampusConnect.Shared.FeatureFlags.OnlineFeePayment);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool isAdmin = string.Equals(currentRole, AppRoles.Admin, StringComparison.OrdinalIgnoreCase);
+    bool isFaculty = string.Equals(currentRole, AppRoles.Faculty, StringComparison.OrdinalIgnoreCase);
+    bool isStudent = string.Equals(currentRole, AppRoles.Student, StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CampusConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+<div class="cc-wrapper">
+    <aside class="cc-sidebar">
+        <div class="cc-brand">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary p-2 rounded-3"><i class="bi bi-mortarboard-fill fs-5"></i></span>
+                <div>
+                    <div class="cc-brand-title">CampusConnect</div>
+                    <small class="text-secondary">@currentRole Portal</small>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav flex-column pb-4">
+            <div class="cc-nav-section">Overview</div>
+            <a class="nav-link @(controller == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+
+            <div class="cc-nav-section">Academics</div>
+            @if (isAdmin)
+            {
+                <a class="nav-link @(controller == "Admissions" ? "active" : "")" asp-controller="Admissions" asp-action="Apply">
+                    <i class="bi bi-person-plus-fill"></i> Admissions Form
+                </a>
+            }
+            @if (isAdmin || isFaculty)
+            {
+                <a class="nav-link @(controller == "Students" ? "active" : "")" asp-controller="Students" asp-action="Index">
+                    <i class="bi bi-people-fill"></i> Students &amp; GPA
+                </a>
+            }
+            @if (isStudent)
+            {
+                <a class="nav-link @(controller == "Students" ? "active" : "")" asp-controller="Students" asp-action="MyTranscript">
+                    <i class="bi bi-file-earmark-person-fill"></i> My Transcript &amp; GPA
+                </a>
+            }
+            <a class="nav-link @(controller == "Departments" ? "active" : "")" asp-controller="Departments" asp-action="Index">
+                <i class="bi bi-building-fill"></i> Departments
+            </a>
+            <a class="nav-link @(controller == "Courses" ? "active" : "")" asp-controller="Courses" asp-action="Index">
+                <i class="bi bi-journal-bookmark-fill"></i> @(isStudent ? "Courses Catalog" : "Courses & Enrolment")
+            </a>
+
+            @if (isAdmin || isFaculty)
+            {
+                <div class="cc-nav-section">Attendance &amp; Exams</div>
+                <a class="nav-link @(controller == "Attendance" && action == "Mark" ? "active" : "")" asp-controller="Attendance" asp-action="Mark">
+                    <i class="bi bi-calendar-check-fill"></i> Daily Attendance
+                </a>
+                <a class="nav-link @(controller == "Attendance" && action == "ShortageReport" ? "active" : "")" asp-controller="Attendance" asp-action="ShortageReport">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Shortage Report
+                </a>
+                <a class="nav-link @(controller == "Exams" ? "active" : "")" asp-controller="Exams" asp-action="Index">
+                    <i class="bi bi-award-fill"></i> Exams &amp; Marks
+                </a>
+            }
+
+            <div class="cc-nav-section">Services</div>
+            @if (feeEnabled && (isAdmin || isStudent))
+            {
+                <a class="nav-link @(controller == "FeePayments" ? "active" : "")" asp-controller="FeePayments" asp-action="Index">
+                    <i class="bi bi-credit-card-2-front-fill"></i> Online Fee Payment
+                </a>
+            }
+            <a class="nav-link @(controller == "Advisor" ? "active" : "")" asp-controller="Advisor" asp-action="Index">
+                <i class="bi bi-robot"></i> Academic Advisor
+            </a>
+        </nav>
+    </aside>
+
+    <div class="cc-main">
+        <header class="cc-topbar">
+            <div>
+                <h5 class="mb-0 fw-semibold">@ViewData["Title"]</h5>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-light text-dark border px-3 py-2">
+                    <i class="bi bi-person-badge me-1 text-primary"></i>
+                    @currentUser
+                    @if (!string.IsNullOrWhiteSpace(currentRoll))
+                    {
+                        <span class="text-muted">(@currentRoll)</span>
+                    }
+                    <span class="text-primary fw-semibold">· @currentRole</span>
+                </span>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Account" asp-action="Login">
+                    <i class="bi bi-arrow-repeat me-1"></i>Switch Role
+                </a>
+            </div>
+        </header>
+
+        <main class="cc-content">
+            @if (TempData["SuccessMessage"] is string ok)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@ok
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] is string err)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-x-octagon-fill me-2"></i>@err
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

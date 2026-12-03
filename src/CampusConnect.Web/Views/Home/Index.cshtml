@@ -1,0 +1,116 @@
+@using CampusConnect.Web.Infrastructure
+@model DashboardViewModel
+@{
+    var role = UserSessionHelper.GetCurrentRole(Context);
+    var isStudent = string.Equals(role, AppRoles.Student, StringComparison.OrdinalIgnoreCase);
+    ViewData["Title"] = $"Academic Dashboard · {Model.AcademicTerm}";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="cc-card cc-kpi-card">
+            <div>
+                <div class="text-muted small fw-medium">@(isStudent ? "My Profile" : "Enrolled Students")</div>
+                <div class="fs-3 fw-bold mt-1">@Model.TotalStudents</div>
+            </div>
+            <div class="cc-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="cc-card cc-kpi-card">
+            <div>
+                <div class="text-muted small fw-medium">@(isStudent ? "My Enrolled Courses" : "Active Courses")</div>
+                <div class="fs-3 fw-bold mt-1">@Model.TotalCourses</div>
+            </div>
+            <div class="cc-kpi-icon bg-info-subtle text-info"><i class="bi bi-journal-bookmark-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="cc-card cc-kpi-card">
+            <div>
+                <div class="text-muted small fw-medium">Departments</div>
+                <div class="fs-3 fw-bold mt-1">@Model.TotalDepartments</div>
+            </div>
+            <div class="cc-kpi-icon bg-success-subtle text-success"><i class="bi bi-building-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="cc-card cc-kpi-card">
+            <div>
+                <div class="text-muted small fw-medium">Attendance Shortages (&lt;75%)</div>
+                <div class="fs-3 fw-bold mt-1 text-danger">@Model.ShortageCount</div>
+            </div>
+            <div class="cc-kpi-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cc-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>@(isStudent ? "My Academic Summary" : "Academic GPA Leaderboard")</h6>
+                @if (!isStudent)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Students" asp-action="Index">View All</a>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Students" asp-action="MyTranscript">My Transcript</a>
+                }
+            </div>
+            <partial name="_StudentTablePartial" model="Model.TopStudents" />
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="cc-card p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-shield-exclamation text-danger me-2"></i>Attendance Shortage Watch</h6>
+                @if (!isStudent)
+                {
+                    <a class="btn btn-sm btn-outline-danger" asp-controller="Attendance" asp-action="ShortageReport">Full Report</a>
+                }
+            </div>
+            @if (Model.RecentShortages.Count == 0)
+            {
+                <p class="text-muted small mb-0">All students meet the 75% attendance threshold.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var s in Model.RecentShortages)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small">@s.RollNumber · @s.StudentName</div>
+                                <div class="text-muted small">@s.CourseCode (@s.AttendedClasses/@s.TotalClasses)</div>
+                            </div>
+                            <attendance-badge percentage="@s.Percentage" />
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="cc-card p-3">
+            <h6 class="fw-bold mb-2"><i class="bi bi-bell-fill text-primary me-2"></i>Recent Result Notifications</h6>
+            @if (Model.RecentNotifications.Count == 0)
+            {
+                <p class="text-muted small mb-0">No recent exam result notifications yet.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var n in Model.RecentNotifications)
+                    {
+                        <li class="list-group-item px-0">
+                            <div class="fw-semibold small">@n.Title</div>
+                            <div class="text-muted small">@n.Message</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+@model IReadOnlyList<StudentListItemViewModel>
+@{
+    ViewData["Title"] = "Student Directory";
+}
+
+<div class="cc-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                <input id="studentSearchInput" type="text" class="form-control" value="@ViewBag.Query" placeholder="Search by Roll No, Name, or Email..." />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select id="studentDeptSelect" class="form-select" asp-items="ViewBag.Departments">
+                <option value="">All Departments</option>
+            </select>
+        </div>
+        <div class="col-md-3 text-md-end">
+            <a class="btn btn-primary w-100 w-md-auto" asp-controller="Admissions" asp-action="Apply">
+                <i class="bi bi-plus-lg me-1"></i>New Admission
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="cc-card p-3" id="studentTableContainer">
+    <partial name="_StudentTablePartial" model="Model" />
+</div>

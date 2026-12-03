@@ -1,0 +1,4 @@
+* @campusconnect-maintainers
+/src/Services/ @campusconnect-backend
+/infra/ @campusconnect-devops
+/src/M4.AgenticAI/ @campusconnect-ai

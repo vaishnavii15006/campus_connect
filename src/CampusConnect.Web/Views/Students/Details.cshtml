@@ -1,0 +1,73 @@
+@model Student
+@{
+    ViewData["Title"] = $"Student Transcript · {Model.RollNumber}";
+    var gpa = (decimal)(ViewBag.ComputedGpa ?? 0m);
+}
+
+<div class="cc-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <span class="badge bg-primary-subtle text-primary mb-2">@Model.Department?.Code · @Model.Department?.Name</span>
+            <h4 class="fw-bold mb-1">@Model.FullName <span class="text-muted fw-normal">(@Model.RollNumber)</span></h4>
+            <div class="text-muted small">
+                <i class="bi bi-envelope me-1"></i>@Model.Email ·
+                <i class="bi bi-telephone ms-2 me-1"></i>@Model.PhoneNumber ·
+                Semester @Model.CurrentSemester
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="mb-2"><gpa-badge value="@gpa" /></div>
+            @if (Model.FeeCleared)
+            {
+                <span class="badge bg-success">Fees Cleared</span>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark">Fee Due</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="cc-card p-3 h-100">
+            <h6 class="fw-bold mb-3">Enrolled Courses &amp; Attendance</h6>
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Course</th><th>Slot</th><th>Attendance</th></tr></thead>
+                <tbody>
+                @foreach (var e in Model.Enrolments)
+                {
+                    var records = Model.Attendances.Where(a => a.CourseId == e.CourseId).ToList();
+                    var pct = records.Count == 0 ? 100.0 : (double)records.Count(a => a.IsPresent) / records.Count * 100.0;
+                    <tr>
+                        <td><strong>@e.Course?.CourseCode</strong> · @e.Course?.Title</td>
+                        <td class="small text-muted">@e.Course?.ScheduleSlot</td>
+                        <td><attendance-badge percentage="@pct" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="cc-card p-3 h-100">
+            <h6 class="fw-bold mb-3">Examination Results</h6>
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Course</th><th>Exam</th><th>Score</th><th>Grade</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Results)
+                {
+                    <tr>
+                        <td><strong>@r.Exam?.Course?.CourseCode</strong></td>
+                        <td>@r.Exam?.Title</td>
+                        <td>@r.MarksObtained / @r.Exam?.MaxMarks</td>
+                        <td><span class="badge bg-primary-subtle text-primary">@r.Grade (@r.GradePoints)</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
